@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Memory Dashboard</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary">
+        <a class="brand" href="#chat" aria-label="Memory Dashboard">
+          <strong>Miles</strong>
+        </a>
+
+        <nav class="nav">
+          <a href="#chat" data-route="chat" class="nav-link active"><span class="icon">[]</span>Chat</a>
+          <a href="#saved" data-route="saved" class="nav-link"><span class="icon">S</span>Saved</a>
+          <a href="#threads" data-route="threads" class="nav-link"><span class="icon">O</span>Threads</a>
+          <a href="#recs" data-route="recs" class="nav-link"><span class="icon">*</span>Recs</a>
+          <a href="#profile" data-route="profile" class="nav-link"><span class="icon">P</span>Profile</a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button class="plus-button" id="openCapture" type="button" aria-label="Add saved URL">+</button>
+          <button class="ghost-button" id="exportQuick" type="button">Export backup</button>
+          <p id="storageStatus">Local vault ready</p>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="routeEyebrow">Personal knowledge vault</p>
+            <h1 id="routeTitle">Chat</h1>
+          </div>
+          <form class="quick-save" id="quickSaveForm">
+            <input id="quickUrl" type="url" placeholder="Paste a link to save" autocomplete="off" />
+            <button type="submit">Save</button>
+          </form>
+        </header>
+
+        <section class="view active" id="view-chat" aria-labelledby="routeTitle">
+          <div class="chat-grid">
+            <section class="chat-panel">
+              <div class="messages" id="messages" aria-live="polite"></div>
+              <form class="composer" id="chatForm">
+                <input id="chatInput" type="text" placeholder="Ask about your saved items..." autocomplete="off" />
+                <button type="submit">Send</button>
+              </form>
+            </section>
+            <aside class="context-panel">
+              <div class="panel-head">
+                <h2>Context</h2>
+                <button class="ghost-button" id="seedDemo" type="button">Add demo</button>
+              </div>
+              <div id="contextList" class="compact-list"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-saved" aria-labelledby="routeTitle">
+          <div class="saved-toolbar">
+            <button class="icon-button" id="backToLibrary" type="button" aria-label="Back">&lt;-</button>
+            <button class="icon-button" id="shareCurrent" type="button" aria-label="Share">share</button>
+          </div>
+
+          <div class="capture-sheet" id="captureSheet">
+            <form class="save-form" id="saveForm">
+              <h2>Save something</h2>
+              <label>Title<input id="saveTitle" type="text" placeholder="A useful thing" /></label>
+              <label>URL<input id="saveUrl" type="url" placeholder="https://example.com/article" /></label>
+              <label>Tags<input id="saveTags" type="text" placeholder="ai, research, startup" /></label>
+              <label>Notes<textarea id="saveNotes" rows="5" placeholder="What should future-you remember?"></textarea></label>
+              <div class="button-row">
+                <button type="submit">Save item</button>
+                <button type="button" class="ghost-button" id="summarizeDraft">Summarize draft</button>
+              </div>
+              <p class="form-note" id="draftStatus"></p>
+            </form>
+          </div>
+
+          <article class="saved-detail" id="savedDetail"></article>
+
+          <section class="saved-library-strip">
+            <div class="section-bar">
+              <h2>Saved library</h2>
+              <input id="savedSearch" type="search" placeholder="Search saved items" />
+            </div>
+            <div id="savedList" class="card-list"></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-threads" aria-labelledby="routeTitle">
+          <div class="section-bar">
+            <h2>Story threads</h2>
+            <button id="refreshThreads" type="button">Refresh</button>
+          </div>
+          <div id="threadList" class="thread-list"></div>
+        </section>
+
+        <section class="view" id="view-recs" aria-labelledby="routeTitle">
+          <div class="section-bar">
+            <h2>Recommendations</h2>
+            <button id="refreshRecs" type="button">Generate recs</button>
+          </div>
+          <div id="recsList" class="card-list"></div>
+        </section>
+
+        <section class="view" id="view-profile" aria-labelledby="routeTitle">
+          <div class="profile-grid">
+            <form class="settings-form" id="profileForm">
+              <h2>Preferences</h2>
+              <label>Name<input id="profileName" type="text" placeholder="Your name" /></label>
+              <label>Interests<textarea id="profileInterests" rows="4" placeholder="AI tools, design, investing, learning..."></textarea></label>
+              <label>Summary API
+                <select id="apiMode">
+                  <option value="auto">Auto: free API with fallback</option>
+                  <option value="local">Local fallback only</option>
+                </select>
+              </label>
+              <label>Supabase project URL<input id="supabaseUrl" type="url" placeholder="https://your-project.supabase.co" autocomplete="off" /></label>
+              <label>Supabase anon key<input id="supabaseAnonKey" type="password" placeholder="Paste anon public key" autocomplete="off" /></label>
+              <button type="submit">Save preferences</button>
+            </form>
+
+            <section class="backup-panel">
+              <h2>Storage</h2>
+              <p>Your data is stored locally first, then can be mirrored to Supabase after you create the tables from the included SQL file and sign in.</p>
+              <div class="button-row">
+                <button id="exportData" type="button">Export JSON</button>
+                <label class="file-button">Import JSON<input id="importData" type="file" accept="application/json" /></label>
+              </div>
+              <div class="cloud-panel">
+                <h3>Supabase sync</h3>
+                <label>Email<input id="supabaseEmail" type="email" placeholder="you@example.com" autocomplete="email" /></label>
+                <div class="button-row">
+                  <button id="supabaseSignIn" type="button">Email sign-in link</button>
+                  <button class="ghost-button" id="supabaseSignOut" type="button">Sign out</button>
+                </div>
+                <div class="button-row">
+                  <button id="pushCloud" type="button">Push to cloud</button>
+                  <button class="ghost-button" id="pullCloud" type="button">Pull from cloud</button>
+                </div>
+                <p class="form-note" id="cloudStatus">Cloud sync not connected.</p>
+              </div>
+              <div class="danger-zone">
+                <h3>Reset local vault</h3>
+                <button class="danger-button" id="clearData" type="button">Clear everything</button>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="emptyTemplate">
+      <div class="empty-state">
+        <h3>Nothing here yet</h3>
+        <p>Save a link or note to start building your private memory layer.</p>
+      </div>
+    </template>
+
+    <script src="./vendor/supabase.min.js"></script>
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>
